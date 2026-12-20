@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+/**
+ * Every tool of the MCP server, and the complete allow-list of the agent.
+ * Nothing here can approve, reject, edit or receive an order: those are human decisions.
+ */
+export const MCP_TOOL_NAMES = [
+  "get_store_summary",
+  "get_stock_levels",
+  "get_sales",
+  "get_forecast",
+  "get_item_details",
+  "check_draft",
+  "draft_purchase_order",
+  "list_orders",
+] as const;
+
 // --- A proposed order ---
 
 export const draftLineSchema = z.object({

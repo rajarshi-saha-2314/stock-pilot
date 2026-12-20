@@ -64,3 +64,15 @@ One line per choice: what was chosen and why.
 - **Tokens are hashed before the constant-time comparison**: `timingSafeEqual` needs equal lengths, and the length itself should not leak either.
 - **Express is a direct dependency**: the MCP SDK already uses it for its HTTP examples.
 - **Shared reads such as inventory and budget live in `packages/core`**: the dashboard and the agent see the same numbers.
+
+## Phase 6: Agent
+
+- **`tools: []` plus an explicit list of eight allowed tools**: no built-in tool exists for the agent, and a new MCP tool is not allowed until someone adds it to the list.
+- **`permissionMode: "dontAsk"`**: anything outside the list is denied at once. A nightly job has nobody to answer a prompt.
+- **`settingSources: []`, `strictMcpConfig` and `skills: []`**: the agent behaves the same on every machine, whatever Claude settings are installed there.
+- **The agent process gets an allow-list of environment variables**: database and LangFuse secrets never reach it.
+- **A run without `ANTHROPIC_API_KEY` fails before the SDK starts**: the SDK could otherwise use a personal Claude login found on the machine.
+- **The run stops if the SDK reports any unexpected tool**: a second lock in case an SDK update changes a default.
+- **Tokens are summed from `modelUsage`, with cached tokens counted as input**: the SDK types recommend it over `usage`.
+- **A timer races the agent instead of only aborting it**: a stream that ignores the abort cannot block the queue.
+- **A failed run is a stored result, not an exception**: the owner sees the failure in the dashboard, and saved drafts stay.

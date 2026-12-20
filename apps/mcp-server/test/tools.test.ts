@@ -1,4 +1,4 @@
-import type { GetForecast } from "@stockpilot/core";
+import { MCP_TOOL_NAMES, type GetForecast } from "@stockpilot/core";
 import {
   addDays,
   agentRuns,
@@ -96,16 +96,8 @@ describe.skipIf(!(await postgresAvailable()))("MCP tools", () => {
 
   it("offers exactly the eight documented tools", async () => {
     const { tools } = await (await connect()).listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual([
-      "check_draft",
-      "draft_purchase_order",
-      "get_forecast",
-      "get_item_details",
-      "get_sales",
-      "get_stock_levels",
-      "get_store_summary",
-      "list_orders",
-    ]);
+    expect(tools.map((tool) => tool.name).sort()).toEqual([...MCP_TOOL_NAMES].sort());
+    expect(tools).toHaveLength(8);
   });
 
   it("has no tool that could approve, reject, edit or receive an order", async () => {

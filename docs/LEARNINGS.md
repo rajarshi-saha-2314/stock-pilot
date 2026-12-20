@@ -21,3 +21,9 @@ Real bugs and surprises: what broke, why, and how it was fixed.
 
 - **Parallel tool calls are a race condition.** Checking the budget and then saving works for one draft at a time, but Claude can draft for several suppliers in the same turn, and each draft could see the same unspent budget. Fix: lock one row for the whole check-and-save, with a test that fires two drafts at once.
 - **A failing test was itself wrong.** The test for pending stock expected one violation and got two, because its large orders also broke the test budget. The rules were right. Test data should trigger only the rule under test.
+
+## Phase 6: Agent
+
+- **Mocked tests cannot prove that the real SDK obeys its options.** To check without a key or any cost, the real SDK ran against a fake Anthropic API on localhost that tried `Bash`, `Write` and an invented `approve_order` tool. All three were refused, no file appeared, and only the StockPilot tools were offered to the model.
+- **The newest version was wrong again.** `@opentelemetry/sdk-node` 0.303 belongs to OpenTelemetry 3, while the LangFuse SDK needs version 2. npm installed both without an error. Fix: `@opentelemetry/sdk-trace-node` 2.x, which also left a single copy of the OpenTelemetry API.
+- **`env` in the Agent SDK replaces the environment; it does not extend it.** Forgetting that breaks `PATH`, but it is also a clean way to keep secrets out of the agent process.
