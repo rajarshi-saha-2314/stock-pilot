@@ -26,7 +26,8 @@
     "seed": "npm run build:packages && npm run db:setup -w @stockpilot/db",
     "lock": "node scripts/refresh-lockfile.mjs",
     "forecast:train": "cd services/forecast && uv run python scripts/train.py",
-    "forecast:eval": "cd services/forecast && uv run python scripts/evaluate.py"
+    "forecast:eval": "cd services/forecast && uv run python scripts/evaluate.py",
+    "prompts:push": "npm run build:packages && npm run prompts:push -w @stockpilot/agent"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

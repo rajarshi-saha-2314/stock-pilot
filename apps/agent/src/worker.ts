@@ -1,4 +1,5 @@
 // The agent service: one worker, the nightly schedule and the HTTP trigger in a single process.
+import { startTracing, stopTracing } from "@stockpilot/core/langfuse";
 import { createDb, env, loadEnv, type Db } from "@stockpilot/db";
 import { Worker, type Job } from "bullmq";
 import { advanceDay, failInterruptedRuns, runNightly, type AgentRunner } from "./jobs.js";
@@ -41,6 +42,7 @@ export function createWorker(queue: JobQueue, db: Db, agent: AgentRunner = runAg
 
 async function main(): Promise<void> {
   loadEnv();
+  startTracing();
   const { db, close } = createDb();
   const queue = createQueue();
 
@@ -63,6 +65,7 @@ async function main(): Promise<void> {
     await worker.close(); // waits for the current job
     await queue.close();
     await close();
+    await stopTracing();
     process.exit(0);
   };
   process.once("SIGTERM", () => void stop());

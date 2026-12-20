@@ -5,6 +5,7 @@ import { query, type Options, type SDKMessage } from "@anthropic-ai/claude-agent
 import { eq } from "drizzle-orm";
 import { loadAgentConfig, type AgentConfig } from "./config.js";
 import { getSystemPrompt } from "./prompts.js";
+import { traceAgentRun } from "./tracing.js";
 
 export type AgentRun = typeof agentRuns.$inferSelect;
 export type Trigger = AgentRun["trigger"];
@@ -69,7 +70,7 @@ export function buildOptions(
   };
 }
 
-type Outcome = Pick<
+export type Outcome = Pick<
   AgentRun,
   "status" | "numToolCalls" | "inputTokens" | "outputTokens" | "costUsd" | "summary" | "error"
 >;
@@ -112,20 +113,13 @@ async function follow(messages: AsyncIterable<SDKMessage>, outcome: Outcome): Pr
   if (outcome.status !== "succeeded") throw new Error("The agent stopped without a result");
 }
 
-/**
- * Run the agent for the current simulated date and record what happened.
- * Never throws for a failed run: the failure is stored, and drafts that were saved stay as drafts.
- */
-export async function runAgent(
-  db: Db,
-  trigger: Trigger,
-  config: AgentConfig = loadAgentConfig(),
-  startQuery: Query = query,
-): Promise<AgentRun> {
-  const simDate = await getSimDate(db);
-  const [run] = await db.insert(agentRuns).values({ simDate, trigger }).returning();
-  const runId = run!.id;
-
+/** Run the agent and describe how it went. Never throws: a failure is an outcome too. */
+async function execute(
+  runId: string,
+  prompt: string,
+  config: AgentConfig,
+  startQuery: Query,
+): Promise<Outcome> {
   const outcome: Outcome = {
     status: "failed",
     numToolCalls: 0,
@@ -143,12 +137,8 @@ export async function runAgent(
     // Without a key, the SDK could silently use a personal Claude login found on this machine
     if (!config.apiKey) throw new Error("ANTHROPIC_API_KEY is not set");
 
-    const messages = startQuery({
-      prompt:
-        `The shop has closed for ${simDate}. Review the stock and draft the purchase orders ` +
-        "that are needed.",
-      options: buildOptions(config, await getSystemPrompt(), runId, abortController),
-    });
+    const options = buildOptions(config, await getSystemPrompt(), runId, abortController);
+    const messages = startQuery({ prompt, options });
     // Racing a timer, and not only aborting, also covers a stream that ignores the abort
     const timeout = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
@@ -165,10 +155,34 @@ export async function runAgent(
     clearTimeout(timer);
     abortController.abort(); // also ends the agent process after a failure halfway
   }
+  return outcome;
+}
+
+/**
+ * Run the agent for the current simulated date and record what happened.
+ * A failed run is stored, not thrown, and drafts that were already saved stay as drafts.
+ */
+export async function runAgent(
+  db: Db,
+  trigger: Trigger,
+  config: AgentConfig = loadAgentConfig(),
+  startQuery: Query = query,
+): Promise<AgentRun> {
+  const simDate = await getSimDate(db);
+  const [run] = await db.insert(agentRuns).values({ simDate, trigger }).returning();
+  const runId = run!.id;
+  const prompt =
+    `The shop has closed for ${simDate}. Review the stock and draft the purchase orders ` +
+    "that are needed.";
+
+  const { outcome, traceId } = await traceAgentRun(
+    { runId, simDate, trigger, model: config.model, prompt },
+    () => execute(runId, prompt, config, startQuery),
+  );
 
   const [finished] = await db
     .update(agentRuns)
-    .set({ ...outcome, finishedAt: new Date() })
+    .set({ ...outcome, langfuseTraceId: traceId, finishedAt: new Date() })
     .where(eq(agentRuns.id, runId))
     .returning();
   return finished!;

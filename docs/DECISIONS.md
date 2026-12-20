@@ -87,3 +87,11 @@ One line per choice: what was chosen and why.
 - **Runs left as `running` are marked as failed when the worker starts**: only one worker exists, so they must have been cut off.
 - **Worker, schedule and HTTP trigger share one process**: one small container is enough for one shop.
 - **A failed agent run does not fail the job**: the failure is recorded, and the owner can press "Run agent now".
+
+## Phase 8: Observability
+
+- **The LangFuse trace id is derived from the run id**: the agent and the MCP server are separate processes, and both reach the same trace with only `x-run-id`.
+- **The run is recorded as a `generation`**: in LangFuse only generations carry tokens and cost. Tool calls appear next to it on the same trace.
+- **Tracing problems are logged and never thrown**: monitoring must not be able to stop the shop's orders.
+- **Prompts come from LangFuse with a 5-minute cache and the repo file as fallback**: a prompt can change without a deployment, and an outage does not matter.
+- **Chats from Claude Desktop get their own traces (`stockpilot-chat`)**: they belong to no agent run.

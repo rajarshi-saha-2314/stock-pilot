@@ -1,13 +1,14 @@
 // Streamable HTTP entry point, used by the agent and by remote Claude Desktop clients.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createForecastClient } from "@stockpilot/core";
+import { startTracing } from "@stockpilot/core/langfuse";
 import { createDb, env, loadEnv } from "@stockpilot/db";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import express, { type RequestHandler } from "express";
 import { z } from "zod";
 import { createServer } from "./server.js";
 import type { ToolDeps } from "./tools/tool.js";
-import { noTracing } from "./tracing.js";
+import { langfuseTracing } from "./tracing.js";
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest();
 
@@ -60,11 +61,12 @@ export function createHttpApp(token: string, deps: Omit<ToolDeps, "runId">) {
 
 if (import.meta.main) {
   loadEnv();
+  startTracing();
   const port = Number(env("MCP_PORT", "3001"));
   const app = createHttpApp(env("MCP_TOKEN", ""), {
     db: createDb().db,
     getForecast: createForecastClient(),
-    trace: noTracing,
+    trace: langfuseTracing,
   });
   app.listen(port, () => console.log(`StockPilot MCP server listening on port ${port}`));
 }
