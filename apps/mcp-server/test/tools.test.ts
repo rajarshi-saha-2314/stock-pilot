@@ -6,10 +6,10 @@ import {
   poLines,
   purchaseOrders,
   salesDaily,
-  seed,
   settings,
   stockLevels,
 } from "@stockpilot/db";
+import { seed } from "@stockpilot/db/seed";
 import { createTestDb, postgresAvailable } from "@stockpilot/db/testing";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";

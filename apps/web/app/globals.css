@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Colour roles. Status colours always come with an icon and a label, never alone. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f9f9f9, #0b0b0b);
+  --surface: light-dark(#ffffff, #191919);
+  --ink: light-dark(#191919, #efefef);
+  --muted: light-dark(#666666, #9c9c9c);
+  --line: light-dark(#e7e7e7, #303030);
+  --control: light-dark(#8a8a8a, #6f6f6f);
+  --accent: light-dark(#1b64be, #6aabf1);
+  --on-accent: light-dark(#ffffff, #0b0b0b);
+  --track: light-dark(#cce3fd, #0f2f57);
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --critical-ink: light-dark(#b02223, #ff8c8c);
+  --good-ink: light-dark(#006c10, #53c556);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-track: var(--track);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+  --color-good-ink: var(--good-ink);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  h1 {
+    @apply text-2xl font-semibold;
+  }
+  h2 {
+    @apply text-lg font-semibold;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

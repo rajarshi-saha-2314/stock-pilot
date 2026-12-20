@@ -1,12 +1,12 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-// Both src/ and dist/ sit three levels below the repo root
-export const REPO_ROOT = resolve(import.meta.dirname, "../../..");
+/** Both src/ and dist/ sit three levels below the repo root. */
+export const repoRoot = () => resolve(import.meta.dirname, "../../..");
 
 /** Load the root .env if there is one. Variables that are already set win. */
 export function loadEnv(): void {
-  const path = resolve(REPO_ROOT, ".env");
+  const path = resolve(repoRoot(), ".env");
   if (existsSync(path)) process.loadEnvFile(path);
 }
 

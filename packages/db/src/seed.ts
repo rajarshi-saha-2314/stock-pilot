@@ -4,7 +4,7 @@ import { avg, gte } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "./client.js";
 import { addDays } from "./dates.js";
-import { REPO_ROOT, simStartDate } from "./env.js";
+import { repoRoot, simStartDate } from "./env.js";
 import { importSales, makeFixtureSales, readKaggleSales } from "./import-sales.js";
 import { items, salesDaily, settings, stockLevels, suppliers } from "./schema.js";
 
@@ -36,7 +36,7 @@ const OPENING_STOCK_DAYS = 7;
 const RECENT_DEMAND_DAYS = 28;
 
 const readJson = (file: string): unknown =>
-  JSON.parse(readFileSync(resolve(REPO_ROOT, "data/catalog", file), "utf8"));
+  JSON.parse(readFileSync(resolve(repoRoot(), "data/catalog", file), "utf8"));
 
 export function loadCatalog() {
   return {
@@ -64,7 +64,7 @@ async function loadSales(mode: SeedMode, startDate: string, csvPath: string) {
 /** Fill an empty database. Returns false, changing nothing, if it was already seeded. */
 export async function seed(db: Db, options: SeedOptions): Promise<boolean> {
   const startDate = options.startDate ?? simStartDate();
-  const csvPath = options.csvPath ?? resolve(REPO_ROOT, "data/raw/train.csv");
+  const csvPath = options.csvPath ?? resolve(repoRoot(), "data/raw/train.csv");
   if ((await db.select().from(settings)).length > 0) return false;
 
   const catalog = loadCatalog();

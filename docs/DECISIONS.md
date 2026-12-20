@@ -95,3 +95,15 @@ One line per choice: what was chosen and why.
 - **Tracing problems are logged and never thrown**: monitoring must not be able to stop the shop's orders.
 - **Prompts come from LangFuse with a 5-minute cache and the repo file as fallback**: a prompt can change without a deployment, and an outage does not matter.
 - **Chats from Claude Desktop get their own traces (`stockpilot-chat`)**: they belong to no agent run.
+
+## Phase 9: Dashboard
+
+- **Decision logic lives in `lib/orders.ts`, and the server actions only validate input and call it**: the logic can be tested against a real database without Next.js.
+- **Approve and edit lock the same settings row as the agent's draft tool**: two decisions at the same moment cannot both spend the last of the budget.
+- **An order is checked without counting itself**: otherwise its own cost and quantities would be counted twice.
+- **Rejected quantities are never saved**: an edit is rounded up to whole packs, and if the order then breaks a rule the old quantity stays.
+- **Pages read the database directly and are never cached**: one owner and live numbers, so an API layer would add nothing.
+- **Polling only while a job is pending**: the page refreshes every 2 seconds until the agent is done. Simpler than websockets.
+- **Seeding and migrations moved to `@stockpilot/db/seed`**: they read files from the repo, and the Next.js bundler followed those paths.
+- **No component library, light and dark from the system setting**: six small pages do not need more. A status is always an icon with a word, never colour alone.
+- **`next dev` listens on 127.0.0.1 only**: the dashboard has no login of its own, so it must not be open to the local network.

@@ -16,6 +16,8 @@ export function roundToPack(qty: number, packSize: number): number {
 /** Removes floating point noise such as 0.30000000000000004 from rupee amounts. */
 const toPaise = (rupees: number) => Math.round(rupees * 100) / 100;
 
+const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
 function roundDownToPack(qty: number, packSize: number): number {
   return Math.max(0, Math.floor(qty / packSize) * packSize);
 }
@@ -124,14 +126,14 @@ export function checkDraft(draft: Draft, context: ConstraintContext): CheckResul
     violations.push({
       rule: "BUDGET",
       severity: "error",
-      message: `This draft costs ₹${totalCost} but only ₹${budgetLeft} of the weekly budget is left`,
+      message: `This draft costs ${rupees(totalCost)} but only ${rupees(Math.max(0, budgetLeft))} of the weekly budget is left`,
     });
   }
   if (totalCost < context.supplierMinOrderValue) {
     violations.push({
       rule: "SUPPLIER_MIN",
       severity: "warning",
-      message: `This draft costs ₹${totalCost}, below the supplier's minimum of ₹${context.supplierMinOrderValue}`,
+      message: `This draft costs ${rupees(totalCost)}, below the supplier's minimum of ${rupees(context.supplierMinOrderValue)}`,
     });
   }
 

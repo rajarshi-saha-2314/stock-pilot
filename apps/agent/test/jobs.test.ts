@@ -6,11 +6,11 @@ import {
   purchaseOrders,
   salesDaily,
   salesSource,
-  seed,
   settings,
   stockLevels,
   type Db,
 } from "@stockpilot/db";
+import { seed } from "@stockpilot/db/seed";
 import { createTestDb, postgresAvailable } from "@stockpilot/db/testing";
 import { and, eq, gte } from "drizzle-orm";
 import { Redis } from "ioredis";

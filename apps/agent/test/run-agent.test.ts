@@ -1,4 +1,5 @@
-import { agentRuns, purchaseOrders, seed, type Db } from "@stockpilot/db";
+import { agentRuns, purchaseOrders, type Db } from "@stockpilot/db";
+import { seed } from "@stockpilot/db/seed";
 import { createTestDb, postgresAvailable } from "@stockpilot/db/testing";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readLocalPrompt } from "../src/prompts.js";

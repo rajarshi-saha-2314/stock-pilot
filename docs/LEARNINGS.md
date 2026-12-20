@@ -27,3 +27,12 @@ Real bugs and surprises: what broke, why, and how it was fixed.
 - **Mocked tests cannot prove that the real SDK obeys its options.** To check without a key or any cost, the real SDK ran against a fake Anthropic API on localhost that tried `Bash`, `Write` and an invented `approve_order` tool. All three were refused, no file appeared, and only the StockPilot tools were offered to the model.
 - **The newest version was wrong again.** `@opentelemetry/sdk-node` 0.303 belongs to OpenTelemetry 3, while the LangFuse SDK needs version 2. npm installed both without an error. Fix: `@opentelemetry/sdk-trace-node` 2.x, which also left a single copy of the OpenTelemetry API.
 - **`env` in the Agent SDK replaces the environment; it does not extend it.** Forgetting that breaks `PATH`, but it is also a clean way to keep secrets out of the agent process.
+
+## Phase 7: Jobs, worker and scheduler
+
+- **A retried job can do the right thing on the wrong day.** The first design worked out "the next day" inside the job. A retry after a crash would then have advanced a second day. Fix: the date is fixed when the job is enqueued, and the job refuses if that day is already done.
+- **BullMQ 6 rejects `:` in job ids.** Many examples still use ids like `nightly:2017-10-01`. Fix: dashes.
+
+## Phase 9: Dashboard
+
+- **The confirmation "Saved as 60: whole packs of 12" never appeared.** The edit form had the quantity as its React `key`, so saving replaced the whole form together with its message. All tests passed; only clicking through a real browser showed it. Fix: the key sits on the input alone.

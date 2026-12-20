@@ -12,6 +12,7 @@ data/raw/*
 node_modules/
 dist/
 .next/
+next-env.d.ts
 coverage/
 *.tsbuildinfo
 *.log

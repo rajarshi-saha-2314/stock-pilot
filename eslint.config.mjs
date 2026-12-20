@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/.next/**", "**/node_modules/**", "services/**"],
+    ignores: ["**/dist/**", "**/.next/**", "**/next-env.d.ts", "**/node_modules/**", "services/**"],
   },
   js.configs.recommended,
   tseslint.configs.recommended,
