@@ -19,6 +19,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@stockpilot/db": "*"
+    "@stockpilot/db": "*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
   }
 }

@@ -29,3 +29,12 @@ One line per choice: what was chosen and why.
 - **`npm run db:setup` migrates and then seeds in one transaction**: a crash cannot leave a half-filled database that looks seeded.
 - **Each integration test file creates its own database**: tests run in parallel and never touch development data.
 - **Integration tests skip without Postgres locally, but fail in CI**: a skipped suite in CI would look like a pass.
+
+## Phase 3: Constraints
+
+- **`checkDraft()` reports every violation at once**: the agent can fix a draft in one revision instead of finding problems one by one.
+- **`adjustedLines` fixes per-item rules only, never the budget**: deciding what to cut when money is short is a judgement call for the agent or the owner.
+- **Two extra rules, `UNKNOWN_ITEM` and `WRONG_SUPPLIER`**: an LLM can invent an id or mix suppliers, and neither must reach a saved order.
+- **A shelf life longer than the 7-day forecast uses the average forecast day for the remaining days**: the simplest reasonable extension.
+- **An item may appear only once per draft**: two lines could each pass `MAX_STOCK` while breaking it together.
+- **The clock moves with one conditional `UPDATE`**: the database settles races, so a day can never be replayed twice.
