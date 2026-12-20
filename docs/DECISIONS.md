@@ -76,3 +76,14 @@ One line per choice: what was chosen and why.
 - **Tokens are summed from `modelUsage`, with cached tokens counted as input**: the SDK types recommend it over `usage`.
 - **A timer races the agent instead of only aborting it**: a stream that ignores the abort cannot block the queue.
 - **A failed run is a stored result, not an exception**: the owner sees the failure in the dashboard, and saved drafts stay.
+
+## Phase 7: Jobs, worker and scheduler
+
+- **Job ids use dashes (`nightly-2017-10-01`), not colons**: BullMQ 6 rejects ids that contain `:`.
+- **The 23:30 alarm only enqueues a `nightly` job with a fixed date**: if the date were worked out while running, a retry after a crash would advance a second day.
+- **`runNightly` can be repeated safely**: a retry sees that the day already advanced and runs only the missing agent part.
+- **Finished and failed jobs are removed from Redis**: BullMQ silently ignores a new job whose id is still stored, so an old failure would block every retry.
+- **A day advances in one transaction, clock first**: the clock's row lock makes a second caller wait and then refuse.
+- **Runs left as `running` are marked as failed when the worker starts**: only one worker exists, so they must have been cut off.
+- **Worker, schedule and HTTP trigger share one process**: one small container is enough for one shop.
+- **A failed agent run does not fail the job**: the failure is recorded, and the owner can press "Run agent now".
