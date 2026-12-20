@@ -13,6 +13,9 @@ export function roundToPack(qty: number, packSize: number): number {
   return Math.ceil(qty / packSize) * packSize;
 }
 
+/** Removes floating point noise such as 0.30000000000000004 from rupee amounts. */
+const toPaise = (rupees: number) => Math.round(rupees * 100) / 100;
+
 function roundDownToPack(qty: number, packSize: number): number {
   return Math.max(0, Math.floor(qty / packSize) * packSize);
 }
@@ -114,9 +117,9 @@ export function checkDraft(draft: Draft, context: ConstraintContext): CheckResul
       if (adjusted.qty > 0) adjustedLines.push(adjusted);
     }
   }
-  totalCost = Math.round(totalCost * 100) / 100;
+  totalCost = toPaise(totalCost);
 
-  const budgetLeft = context.weeklyBudget - context.committedThisWeek;
+  const budgetLeft = toPaise(context.weeklyBudget - context.committedThisWeek);
   if (totalCost > budgetLeft) {
     violations.push({
       rule: "BUDGET",

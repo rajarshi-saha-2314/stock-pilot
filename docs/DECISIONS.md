@@ -51,3 +51,16 @@ One line per choice: what was chosen and why.
 - **API tests run the real SQL on SQLite**: the no-future-data test covers the actual query, and Python tests need no server.
 - **`/forecast` refuses a date whose sales are not recorded yet**: treating missing days as zero sales would quietly lower the forecast.
 - **`/health` returns 503 when the model or the database is missing**: Docker and the deploy script can rely on the status code.
+
+## Phase 5: MCP server
+
+- **Stateless Streamable HTTP, one server object per request**: runs cannot share state, and a restart loses nothing.
+- **`draft_purchase_order` locks the settings row while it checks and saves**: Claude can call tools in parallel, and two drafts must not both spend the last of the budget.
+- **Pending drafts count as incoming stock and as used budget**: the owner may still approve them, and otherwise the agent would order the same items every night.
+- **An order belongs to the budget week it was drafted in**: approving it later does not move its cost to another week.
+- **Every tool output is parsed with its Zod schema**: unlisted fields are dropped, so hidden demand cannot leak by accident.
+- **Rule violations are normal results, not tool errors**: the agent needs the violation list and the suggested quantities to revise its draft.
+- **`max_drafts_per_run` is enforced by the server**: a confused agent cannot flood the owner with drafts.
+- **Tokens are hashed before the constant-time comparison**: `timingSafeEqual` needs equal lengths, and the length itself should not leak either.
+- **Express is a direct dependency**: the MCP SDK already uses it for its HTTP examples.
+- **Shared reads such as inventory and budget live in `packages/core`**: the dashboard and the agent see the same numbers.
