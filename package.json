@@ -13,7 +13,7 @@
     "apps/*"
   ],
   "scripts": {
-    "infra:up": "docker compose up -d --wait",
+    "infra:up": "docker compose up -d --wait postgres redis",
     "infra:down": "docker compose down",
     "build:packages": "npm run build -w @stockpilot/db && npm run build -w @stockpilot/core",
     "lint": "eslint . && prettier --check .",

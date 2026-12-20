@@ -7,13 +7,14 @@ import { formatDay, formatNumber, formatRupees } from "../lib/format";
 import { countDrafts, getBudget, getInventoryOrNull, getLostSales, listRuns } from "../lib/queries";
 
 export default async function OverviewPage() {
+  // Asked first: if nothing is pending now, everything read below already includes the last job
+  const pendingJobs = await getPendingJobs();
   const budget = await getBudget();
-  const [inventory, lost, drafts, [lastRun], pendingJobs] = await Promise.all([
+  const [inventory, lost, drafts, [lastRun]] = await Promise.all([
     getInventoryOrNull(),
     getLostSales(budget.simDate),
     countDrafts(),
     listRuns(1),
-    getPendingJobs(),
   ]);
   const low = inventory?.filter((row) => row.isLow) ?? [];
 

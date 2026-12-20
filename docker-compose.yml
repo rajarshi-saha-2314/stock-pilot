@@ -1,12 +1,19 @@
-# Local development stack. Ports are bound to 127.0.0.1 so nothing is reachable from the network.
+# The full stack for local use. Ports are bound to 127.0.0.1, so nothing is reachable from the
+# network. The password and token fallbacks are for local use only; production has none.
 name: stockpilot
+
+x-database-url: &database-url postgres://${POSTGRES_USER:-stockpilot}:${POSTGRES_PASSWORD:-stockpilot}@postgres:5432/${POSTGRES_DB:-stockpilot}
+
+x-langfuse: &langfuse
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-}
 
 services:
   postgres:
     image: postgres:16
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-stockpilot}
-      # Local-only fallback. Production requires a real password and has no default.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stockpilot}
       POSTGRES_DB: ${POSTGRES_DB:-stockpilot}
     ports:
@@ -30,6 +37,90 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # Runs once: creates the tables, then seeds only an empty database
+  migrate:
+    image: stockpilot-mcp-server
+    build:
+      context: .
+      dockerfile: apps/mcp-server/Dockerfile
+    command: ["node", "packages/db/dist/setup.js"]
+    environment:
+      DATABASE_URL: *database-url
+      SEED_MODE: ${SEED_MODE:-kaggle}
+      SIM_START_DATE: ${SIM_START_DATE:-2017-10-01}
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  forecast:
+    build: services/forecast
+    environment:
+      DATABASE_URL: *database-url
+      MODEL_SOURCE: ${MODEL_SOURCE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_MODEL_KEY: ${S3_MODEL_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  mcp-server:
+    image: stockpilot-mcp-server
+    environment:
+      DATABASE_URL: *database-url
+      FORECAST_URL: http://forecast:8000
+      MCP_TOKEN: ${MCP_TOKEN:-local-only-token}
+      <<: *langfuse
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      forecast:
+        condition: service_healthy
+
+  # No port is published: its HTTP trigger has no login and is for the dashboard only
+  agent:
+    build:
+      context: .
+      dockerfile: apps/agent/Dockerfile
+    init: true # cleans up the Claude Code processes
+    environment:
+      DATABASE_URL: *database-url
+      REDIS_URL: redis://redis:6379
+      MCP_URL: http://mcp-server:3001/mcp
+      MCP_TOKEN: ${MCP_TOKEN:-local-only-token}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      AGENT_MAX_TURNS: ${AGENT_MAX_TURNS:-}
+      AGENT_TIMEOUT_MS: ${AGENT_TIMEOUT_MS:-}
+      <<: *langfuse
+    depends_on:
+      redis:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      DATABASE_URL: *database-url
+      FORECAST_URL: http://forecast:8000
+      AGENT_URL: http://agent:3002
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      forecast:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
 
 volumes:
   postgres_data:

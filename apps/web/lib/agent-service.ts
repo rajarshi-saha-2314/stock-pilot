@@ -19,8 +19,9 @@ export async function requestJob(job: "advance-day" | "run-agent"): Promise<Acti
 /** Names of the jobs that are queued or running. Null when the service cannot be reached. */
 export async function getPendingJobs(): Promise<string[] | null> {
   try {
-    const { pending } = (await (await call("/jobs")).json()) as { pending: string[] };
-    return pending;
+    const response = await call("/jobs");
+    if (!response.ok) return null;
+    return ((await response.json()) as { pending: string[] }).pending;
   } catch {
     return null;
   }

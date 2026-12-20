@@ -1,0 +1,14 @@
+# Keeps secrets, the dataset and build output out of every image
+.git
+.github
+.env
+.env.*
+*.pem
+**/node_modules
+**/dist
+**/.next
+**/test
+**/*.tsbuildinfo
+data/raw
+docs
+services

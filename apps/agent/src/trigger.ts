@@ -22,7 +22,8 @@ export function createTriggerApp(queue: JobQueue, db: Db) {
   // Lets the dashboard show that something is still in progress
   app.get("/jobs", async (_req, res) => {
     const jobs = await queue.getJobs(["active", "waiting", "prioritized"]);
-    res.json({ pending: jobs.map((job) => job.name) });
+    // A job that finishes between BullMQ's two reads comes back as undefined
+    res.json({ pending: jobs.flatMap((job) => job?.name ?? []) });
   });
 
   return app;

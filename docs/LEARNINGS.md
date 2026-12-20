@@ -36,3 +36,7 @@ Real bugs and surprises: what broke, why, and how it was fixed.
 ## Phase 9: Dashboard
 
 - **The confirmation "Saved as 60: whole packs of 12" never appeared.** The edit form had the quantity as its React `key`, so saving replaced the whole form together with its message. All tests passed; only clicking through a real browser showed it. Fix: the key sits on the input alone.
+
+## Phase 10: Docker
+
+- **A fast failure was invisible in the dashboard.** In the containers, "Run agent now" without a key failed within milliseconds. The page loaded the last run and the pending jobs in parallel, saw the old run and then an empty queue, and stopped refreshing. Fix: ask for pending jobs first, so an empty answer proves that the data read afterwards is complete.

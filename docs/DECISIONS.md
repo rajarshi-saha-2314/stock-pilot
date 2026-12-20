@@ -107,3 +107,13 @@ One line per choice: what was chosen and why.
 - **Seeding and migrations moved to `@stockpilot/db/seed`**: they read files from the repo, and the Next.js bundler followed those paths.
 - **No component library, light and dark from the system setting**: six small pages do not need more. A status is always an icon with a word, never colour alone.
 - **`next dev` listens on 127.0.0.1 only**: the dashboard has no login of its own, so it must not be open to the local network.
+
+## Phase 10: Docker
+
+- **The `migrate` service reuses the MCP server image**: it already contains the database package, so there is no fifth image to build and publish.
+- **Each container gets only the variables it needs, listed one by one**: the Claude key reaches the agent container and no other.
+- **The agent container publishes no port**: its job trigger has no login. Other ports are bound to 127.0.0.1.
+- **Local fallbacks for the database password and MCP token**: `docker compose up` works without a `.env`. The production file has no fallbacks and refuses to start without real values.
+- **Debian slim images, not Alpine**: LightGBM and the Claude Code binary are built for glibc. The unused musl copy of Claude Code (about 300 MB) is deleted from the agent image.
+- **Health checks are part of the images**: the local, eval and production stacks share them.
+- **`npm run infra:up` starts only Postgres and Redis**: enough for developing on the host.
