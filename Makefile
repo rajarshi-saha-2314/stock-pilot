@@ -1,5 +1,5 @@
 # Thin wrappers around npm scripts, so everything also works without make (e.g. on Windows).
-.PHONY: setup dev down seed test lint format
+.PHONY: setup dev down seed train eval-forecast test lint format
 
 setup:
 	npm ci
@@ -13,6 +13,12 @@ down:
 
 seed:
 	npm run seed
+
+train:
+	npm run forecast:train
+
+eval-forecast:
+	npm run forecast:eval
 
 test:
 	npm test

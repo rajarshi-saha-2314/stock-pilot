@@ -5,4 +5,5 @@ package-lock.json
 packages/db/drizzle
 services
 data/raw
+docs/EVAL_RESULTS.md
 StockPilot_Claude_Code_Prompt.md

@@ -12,7 +12,7 @@ One line per choice: what was chosen and why.
 - **Secrets are empty in `.env.example`, plain settings show their default**: the file documents the defaults without ever holding a secret.
 - **Local Postgres falls back to a well-known password, bound to `127.0.0.1`**: zero-config local setup; production will have no fallback.
 - **Redis uses `noeviction`**: BullMQ requires it, because an evicted key is a lost job.
-- **The forecast service is a uv application (`package = false`)**: it is run from source and never published.
+- **The forecast service installs its own `app/` in editable mode**: scripts and tests can import it without path tricks.
 - **uv `link-mode = "copy"`**: hardlinks are unreliable in synced folders such as OneDrive.
 - **`.gitattributes` forces LF**: files edited on Windows must also work inside Linux containers.
 
@@ -38,3 +38,16 @@ One line per choice: what was chosen and why.
 - **A shelf life longer than the 7-day forecast uses the average forecast day for the remaining days**: the simplest reasonable extension.
 - **An item may appear only once per draft**: two lines could each pass `MAX_STOCK` while breaking it together.
 - **The clock moves with one conditional `UPDATE`**: the database settles races, so a day can never be replayed twice.
+
+## Phase 4: Forecast service
+
+- **MLflow stores runs in SQLite inside `mlruns/`, not in plain files**: MLflow 3.18 refuses the file store and recommends a database. Everything stays local and gitignored.
+- **Training reads scaled sales from Postgres, not the CSV**: the scaling rule exists in one place, the TypeScript import.
+- **LightGBM settings were fixed up front and not tuned on the validation window**: tuning there would make the reported scores too optimistic.
+- **Poisson objective**: sales are counts, and predictions cannot go below zero.
+- **WAPE picks the winner**: it weighs errors by volume and allows zero-sales days, unlike MAPE.
+- **`train.py` exports nothing unless LightGBM beats both baselines**: a model that loses to a simple average should not ship.
+- **MLflow and scikit-learn are dev dependencies**: serving does not need them, which keeps the Docker image smaller. MAE and WAPE are one line of pandas each.
+- **API tests run the real SQL on SQLite**: the no-future-data test covers the actual query, and Python tests need no server.
+- **`/forecast` refuses a date whose sales are not recorded yet**: treating missing days as zero sales would quietly lower the forecast.
+- **`/health` returns 503 when the model or the database is missing**: Docker and the deploy script can rely on the status code.

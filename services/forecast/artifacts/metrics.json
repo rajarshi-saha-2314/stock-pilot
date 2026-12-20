@@ -1,0 +1,224 @@
+{
+  "model_version": "lightgbm-c931395b",
+  "trained_through": "2017-09-30",
+  "validation_window": [
+    "2017-07-01",
+    "2017-09-30"
+  ],
+  "rows": {
+    "train": 563850,
+    "validation": 32200
+  },
+  "models": {
+    "moving_average_7": {
+      "overall": {
+        "mae": 1.9048,
+        "wape": 0.1543
+      },
+      "per_category": {
+        "bakery": {
+          "mae": 2.1612,
+          "wape": 0.1533
+        },
+        "beverages": {
+          "mae": 1.7895,
+          "wape": 0.1557
+        },
+        "dairy": {
+          "mae": 1.9532,
+          "wape": 0.1463
+        },
+        "household": {
+          "mae": 1.3988,
+          "wape": 0.172
+        },
+        "personal care": {
+          "mae": 1.465,
+          "wape": 0.1741
+        },
+        "produce": {
+          "mae": 2.1007,
+          "wape": 0.1484
+        },
+        "snacks": {
+          "mae": 2.5392,
+          "wape": 0.1435
+        },
+        "staples": {
+          "mae": 1.6761,
+          "wape": 0.1662
+        }
+      },
+      "per_horizon": {
+        "1": {
+          "mae": 1.8791,
+          "wape": 0.1523
+        },
+        "2": {
+          "mae": 1.8863,
+          "wape": 0.1528
+        },
+        "3": {
+          "mae": 1.8963,
+          "wape": 0.1536
+        },
+        "4": {
+          "mae": 1.9056,
+          "wape": 0.1544
+        },
+        "5": {
+          "mae": 1.9148,
+          "wape": 0.1552
+        },
+        "6": {
+          "mae": 1.9236,
+          "wape": 0.1559
+        },
+        "7": {
+          "mae": 1.9282,
+          "wape": 0.1562
+        }
+      }
+    },
+    "seasonal_naive": {
+      "overall": {
+        "mae": 1.8061,
+        "wape": 0.1463
+      },
+      "per_category": {
+        "bakery": {
+          "mae": 2.0761,
+          "wape": 0.1472
+        },
+        "beverages": {
+          "mae": 1.716,
+          "wape": 0.1493
+        },
+        "dairy": {
+          "mae": 1.9146,
+          "wape": 0.1435
+        },
+        "household": {
+          "mae": 1.4701,
+          "wape": 0.1808
+        },
+        "personal care": {
+          "mae": 1.462,
+          "wape": 0.1738
+        },
+        "produce": {
+          "mae": 1.9022,
+          "wape": 0.1344
+        },
+        "snacks": {
+          "mae": 2.2351,
+          "wape": 0.1263
+        },
+        "staples": {
+          "mae": 1.6047,
+          "wape": 0.1591
+        }
+      },
+      "per_horizon": {
+        "1": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        },
+        "2": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        },
+        "3": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        },
+        "4": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        },
+        "5": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        },
+        "6": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        },
+        "7": {
+          "mae": 1.8061,
+          "wape": 0.1463
+        }
+      }
+    },
+    "lightgbm": {
+      "overall": {
+        "mae": 1.3453,
+        "wape": 0.109
+      },
+      "per_category": {
+        "bakery": {
+          "mae": 1.5368,
+          "wape": 0.109
+        },
+        "beverages": {
+          "mae": 1.2242,
+          "wape": 0.1065
+        },
+        "dairy": {
+          "mae": 1.4234,
+          "wape": 0.1067
+        },
+        "household": {
+          "mae": 1.1154,
+          "wape": 0.1371
+        },
+        "personal care": {
+          "mae": 1.0563,
+          "wape": 0.1255
+        },
+        "produce": {
+          "mae": 1.4308,
+          "wape": 0.1011
+        },
+        "snacks": {
+          "mae": 1.7234,
+          "wape": 0.0974
+        },
+        "staples": {
+          "mae": 1.1969,
+          "wape": 0.1187
+        }
+      },
+      "per_horizon": {
+        "1": {
+          "mae": 1.3448,
+          "wape": 0.109
+        },
+        "2": {
+          "mae": 1.3457,
+          "wape": 0.109
+        },
+        "3": {
+          "mae": 1.3468,
+          "wape": 0.1091
+        },
+        "4": {
+          "mae": 1.345,
+          "wape": 0.109
+        },
+        "5": {
+          "mae": 1.3463,
+          "wape": 0.1091
+        },
+        "6": {
+          "mae": 1.3435,
+          "wape": 0.1089
+        },
+        "7": {
+          "mae": 1.3453,
+          "wape": 0.109
+        }
+      }
+    }
+  }
+}

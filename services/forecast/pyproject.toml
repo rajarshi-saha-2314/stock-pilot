@@ -4,15 +4,20 @@ version = "0.1.0"
 description = "Demand forecast service for StockPilot"
 requires-python = "==3.12.*"
 dependencies = [
+    "boto3>=1.45.5",
     "fastapi>=0.168.3",
+    "joblib>=1.6.0",
+    "lightgbm>=4.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2,<3",
     "uvicorn>=0.58.0",
 ]
 
 [tool.uv]
-# An application, not a library: run from source, nothing to build or install
-package = false
 # The repo may live in a synced folder (OneDrive), where uv's default hardlinks fail
 link-mode = "copy"
 
@@ -25,11 +30,22 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+# Lets tests import the scripts as modules
+pythonpath = ["scripts"]
 
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "mlflow>=3.18.2",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "scikit-learn>=1.10.0",
 ]
+
+# Installs app/ in editable mode, so scripts and tests can import it from anywhere
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

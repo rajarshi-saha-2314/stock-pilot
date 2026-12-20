@@ -24,7 +24,9 @@
     "forecast:lint": "cd services/forecast && uv run ruff check && uv run ruff format --check",
     "forecast:test": "cd services/forecast && uv run pytest",
     "seed": "npm run build:packages && npm run db:setup -w @stockpilot/db",
-    "lock": "node scripts/refresh-lockfile.mjs"
+    "lock": "node scripts/refresh-lockfile.mjs",
+    "forecast:train": "cd services/forecast && uv run python scripts/train.py",
+    "forecast:eval": "cd services/forecast && uv run python scripts/evaluate.py"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

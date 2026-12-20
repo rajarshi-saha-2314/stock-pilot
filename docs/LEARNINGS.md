@@ -10,3 +10,9 @@ Real bugs and surprises: what broke, why, and how it was fixed.
 ## Phase 2: Database
 
 - **Vitest stopped starting after an unrelated `npm install`.** The error was "Cannot find native binding" from Rolldown. npm 11.6 had dropped all 28 optional platform packages from `package-lock.json` while adding new dependencies (npm/cli issue 4828). Reinstalling from that lockfile could not help, and restoring the old lockfile did not either, because the next `npm install` stripped it again. Comparing three isolated copies showed that resolving without an existing lockfile keeps every entry, with identical versions. The first fix was incomplete: deleting the lockfile is not enough while `node_modules` exists, and a broken lockfile was committed once more because the check only printed a count. Final fix: `npm run lock` resolves in an empty folder and fails if the Linux or Windows packages are missing.
+
+## Phase 4: Forecast service
+
+- **MLflow refused to start with a file store.** The plan was a plain `mlruns/` folder, but MLflow 3.18 raises an exception for it because that backend is in maintenance mode. Fix: a SQLite file inside `mlruns/`, which also supports the model registry.
+- **The error barely grows with the horizon.** LightGBM scores about 10.9% WAPE both 1 and 7 days ahead. The sales follow stable weekly and yearly patterns, so most of what is left looks like daily noise that no horizon can predict.
+- **A leakage test can pass for the wrong reason.** "Changing future sales does not change the forecast" also holds if the service ignores sales completely. A second test checks that changing past sales does change it.
