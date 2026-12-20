@@ -1,0 +1,52 @@
+# A second, isolated stack for `npm run eval:sim`. It has its own Postgres on other ports, so the
+# simulation cannot reach the database behind the dashboard.
+name: stockpilot-eval
+
+x-database-url: &database-url postgres://stockpilot:stockpilot@postgres:5432/stockpilot_eval
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: stockpilot
+      POSTGRES_PASSWORD: stockpilot # reachable from this machine only, and holds no real data
+      POSTGRES_DB: stockpilot_eval
+    ports:
+      - "127.0.0.1:5433:5432"
+    # In memory: every run seeds the database again, so there is nothing to keep
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  forecast:
+    image: stockpilot-forecast
+    build: services/forecast
+    environment:
+      DATABASE_URL: *database-url
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mcp-server:
+    image: stockpilot-mcp-server
+    build:
+      context: .
+      dockerfile: apps/mcp-server/Dockerfile
+    environment:
+      DATABASE_URL: *database-url
+      FORECAST_URL: http://forecast:8000
+      MCP_TOKEN: ${MCP_TOKEN:-local-only-token}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+    ports:
+      - "127.0.0.1:3011:3001"
+    depends_on:
+      forecast:
+        condition: service_healthy

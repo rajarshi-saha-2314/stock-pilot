@@ -117,3 +117,15 @@ One line per choice: what was chosen and why.
 - **Debian slim images, not Alpine**: LightGBM and the Claude Code binary are built for glibc. The unused musl copy of Claude Code (about 300 MB) is deleted from the agent image.
 - **Health checks are part of the images**: the local, eval and production stacks share them.
 - **`npm run infra:up` starts only Postgres and Redis**: enough for developing on the host.
+
+## Phase 11: Evaluation
+
+- **The eval stack has its own Postgres container, in memory and on another port**: the simulation cannot reach the demo database, and nothing is left behind.
+- **`eval-sim` refuses any database without "eval" in its name**: it drops the database it is pointed at.
+- **The whole agent path is real in the simulation**: real MCP server over HTTP, real forecast model, real `runAgent()`. Only the owner is automated.
+- **Orders arrive in the morning, lead time days after the evening they were drafted, for both policies**: the same rule for both is what makes the comparison fair.
+- **Waste is tracked in batches (FIFO) by the evaluation only, and expired units leave the stock**: the app stores one total per item, as a small shop would.
+- **The opening stock counts as fresh**: its real age is unknown, and both policies start with the same.
+- **The reorder-point baseline skips the ordering rules**: it shows what a plain rule of thumb does, including orders that spoil.
+- **A "first draft" is the first `draft_purchase_order` call per supplier in a run**: corrected second tries do not count.
+- **The simulation stops if the very first agent run fails**: a wrong key would otherwise produce two weeks of empty results.

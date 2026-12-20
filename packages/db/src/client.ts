@@ -8,5 +8,8 @@ export type Db = NodePgDatabase<typeof schema>;
 
 export function createDb(url = databaseUrl()) {
   const pool = new pg.Pool({ connectionString: url });
+  // Without a listener, losing an idle connection (a database restart) would crash the process.
+  // The pool opens a new one by itself.
+  pool.on("error", (error) => console.warn(`Database connection lost: ${error.message}`));
   return { db: drizzle(pool, { schema }) as Db, close: () => pool.end() };
 }

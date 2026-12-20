@@ -1,5 +1,5 @@
 # Thin wrappers around npm scripts, so everything also works without make (e.g. on Windows).
-.PHONY: setup dev down seed train eval-forecast test lint format
+.PHONY: setup dev down seed train eval sim test lint format
 
 setup:
 	npm ci
@@ -17,8 +17,14 @@ seed:
 train:
 	npm run forecast:train
 
-eval-forecast:
+eval:
 	npm run forecast:eval
+
+# Needs ANTHROPIC_API_KEY. Runs on its own database.
+sim:
+	npm run eval:up
+	npm run eval:sim
+	npm run eval:down
 
 test:
 	npm test
