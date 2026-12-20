@@ -1,5 +1,5 @@
 # Thin wrappers around npm scripts, so everything also works without make (e.g. on Windows).
-.PHONY: setup dev down test lint format
+.PHONY: setup dev down seed test lint format
 
 setup:
 	npm ci
@@ -10,6 +10,9 @@ dev:
 
 down:
 	npm run infra:down
+
+seed:
+	npm run seed
 
 test:
 	npm test

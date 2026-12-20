@@ -15,14 +15,15 @@
   "scripts": {
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
-    "build:packages": "npm run build -w @stockpilot/core -w @stockpilot/db",
+    "build:packages": "npm run build -w @stockpilot/db && npm run build -w @stockpilot/core",
     "lint": "eslint . && prettier --check .",
     "format": "eslint . --fix && prettier --write .",
-    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present && tsc -p tsconfig.test.json",
     "test": "npm run build:packages && vitest run",
     "forecast:dev": "cd services/forecast && uv run uvicorn app.main:app --reload --port 8000",
     "forecast:lint": "cd services/forecast && uv run ruff check && uv run ruff format --check",
-    "forecast:test": "cd services/forecast && uv run pytest"
+    "forecast:test": "cd services/forecast && uv run pytest",
+    "seed": "npm run build:packages && npm run db:setup -w @stockpilot/db"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

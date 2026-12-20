@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "name": "Shree Ganesh FMCG Wholesalers",
+    "category": "fmcg",
+    "leadTimeDays": 2,
+    "minOrderValue": 2000
+  },
+  {
+    "id": 2,
+    "name": "Gokul Dairy Distributors",
+    "category": "dairy",
+    "leadTimeDays": 1,
+    "minOrderValue": 500
+  },
+  {
+    "id": 3,
+    "name": "Modern Bakery",
+    "category": "bakery",
+    "leadTimeDays": 1,
+    "minOrderValue": 300
+  },
+  {
+    "id": 4,
+    "name": "Local Sabzi Mandi",
+    "category": "produce",
+    "leadTimeDays": 1,
+    "minOrderValue": 500
+  },
+  {
+    "id": 5,
+    "name": "Annapurna Grain Traders",
+    "category": "staples",
+    "leadTimeDays": 3,
+    "minOrderValue": 1500
+  }
+]
