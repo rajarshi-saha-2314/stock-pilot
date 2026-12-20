@@ -1,0 +1,157 @@
+# Production stack for one small EC2 instance (2 GB). See docs/DEPLOY_AWS.md.
+# - Images come from ghcr.io. Nothing is ever built on the server.
+# - Only Caddy publishes ports. Everything else is on the internal Docker network.
+# - Values marked with ":?" have no fallback: the stack refuses to start without them.
+name: stockpilot
+
+x-database-url: &database-url postgres://stockpilot:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/stockpilot
+
+x-langfuse: &langfuse
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" } # the disk must not fill up with logs
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2
+    mem_limit: 96m
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?set BASIC_AUTH_USER in .env}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:?set BASIC_AUTH_HASH in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # keeps the TLS certificate
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      web:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+
+  web:
+    <<: *service
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/stockpilot-web:${IMAGE_TAG:-latest}
+    mem_limit: 256m
+    environment:
+      DATABASE_URL: *database-url
+      FORECAST_URL: http://forecast:8000
+      AGENT_URL: http://agent:3002
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+    depends_on:
+      forecast:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+
+  mcp-server:
+    <<: *service
+    image: ghcr.io/${GHCR_OWNER}/stockpilot-mcp-server:${IMAGE_TAG:-latest}
+    mem_limit: 192m
+    environment:
+      DATABASE_URL: *database-url
+      FORECAST_URL: http://forecast:8000
+      MCP_TOKEN: ${MCP_TOKEN:?set MCP_TOKEN in .env}
+      <<: *langfuse
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      forecast:
+        condition: service_healthy
+
+  agent:
+    <<: *service
+    image: ghcr.io/${GHCR_OWNER}/stockpilot-agent:${IMAGE_TAG:-latest}
+    init: true # cleans up the Claude Code processes
+    mem_limit: 768m # the largest: each run starts Claude Code
+    environment:
+      DATABASE_URL: *database-url
+      REDIS_URL: redis://redis:6379
+      MCP_URL: http://mcp-server:3001/mcp
+      MCP_TOKEN: ${MCP_TOKEN}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set ANTHROPIC_API_KEY in .env}
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      AGENT_MAX_TURNS: ${AGENT_MAX_TURNS:-}
+      AGENT_TIMEOUT_MS: ${AGENT_TIMEOUT_MS:-}
+      <<: *langfuse
+    depends_on:
+      redis:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+
+  forecast:
+    <<: *service
+    image: ghcr.io/${GHCR_OWNER}/stockpilot-forecast:${IMAGE_TAG:-latest}
+    mem_limit: 384m
+    environment:
+      DATABASE_URL: *database-url
+      MODEL_SOURCE: ${MODEL_SOURCE:-s3}
+      # No AWS keys: the instance's IAM role gives read access to the bucket
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_MODEL_KEY: ${S3_MODEL_KEY:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Runs once per deployment: creates new tables, then seeds only an empty database
+  migrate:
+    image: ghcr.io/${GHCR_OWNER}/stockpilot-mcp-server:${IMAGE_TAG:-latest}
+    mem_limit: 384m
+    command: ["node", "packages/db/dist/setup.js"]
+    environment:
+      DATABASE_URL: *database-url
+      SEED_MODE: ${SEED_MODE:-kaggle}
+      SIM_START_DATE: ${SIM_START_DATE:-}
+    volumes:
+      - ./data/raw:/app/data/raw:ro # train.csv, copied to the server by hand
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    <<: *service
+    image: postgres:16
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: stockpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: stockpilot
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    <<: *service
+    image: redis:7
+    mem_limit: 96m
+    # noeviction: an evicted key would be a silently lost job
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres_data:
+  caddy_data:

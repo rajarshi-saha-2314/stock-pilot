@@ -129,3 +129,19 @@ One line per choice: what was chosen and why.
 - **The reorder-point baseline skips the ordering rules**: it shows what a plain rule of thumb does, including orders that spoil.
 - **A "first draft" is the first `draft_purchase_order` call per supplier in a run**: corrected second tries do not count.
 - **The simulation stops if the very first agent run fails**: a wrong key would otherwise produce two weeks of empty results.
+
+## Phase 12: CI
+
+- **CI uses made-up sales (`SEED_MODE=fixture`)**: the Kaggle licence does not allow publishing the file, and CI needs no secret.
+- **CI builds every app, not only the dashboard**: a service that no longer compiles should fail before the deploy step.
+
+## Phase 13: Production
+
+- **Deploy starts from the finished CI run and uses its exact commit**: a newer push cannot slip in untested.
+- **Images are tagged with the commit and `latest`**: the server runs an exact version, and going back is one variable.
+- **The deploy job skips itself while the EC2 secrets are missing**: `main` stays green before a server exists.
+- **SSH host keys are accepted on first contact**: GitHub's machines start empty every time. Pinning the key would be stricter but adds a manual step.
+- **Port 22 stays limited to the owner's address by default**: GitHub's addresses change, so automatic deployment needs a wider rule. The guide explains both options.
+- **The dashboard password protects everything except `/mcp`**: the MCP server checks its own token.
+- **`train.csv` is copied to the server by hand**: the licence does not allow it in an image or a repository.
+- **Memory limits add up to about 2 GB**: measured use is far lower (about 400 MB when idle, and 227 MB at most for the agent with a fake API).

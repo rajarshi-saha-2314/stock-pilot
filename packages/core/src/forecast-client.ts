@@ -29,6 +29,9 @@ export function createForecastClient(
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ item_ids: itemIds, as_of_date: asOfDate }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
+    }).catch((error: Error) => {
+      // Node only says "fetch failed", which helps neither the agent nor the owner
+      throw new Error(`The forecast service is not reachable (${error.message})`);
     });
     if (!response.ok) {
       throw new Error(`Forecast service answered ${response.status}: ${await response.text()}`);

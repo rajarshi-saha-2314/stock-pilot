@@ -1,0 +1,17 @@
+# Caddy gets and renews the HTTPS certificate for this domain by itself
+{$DOMAIN} {
+	encode zstd gzip
+
+	# The MCP server checks its own bearer token, so it needs no password here
+	handle /mcp* {
+		reverse_proxy mcp-server:3001
+	}
+
+	# The dashboard has no login of its own: this password protects all of it
+	handle {
+		basic_auth {
+			{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+		}
+		reverse_proxy web:3000
+	}
+}

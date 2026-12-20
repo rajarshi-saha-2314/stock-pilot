@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 from evaluate import END_MARK, START_MARK, backtest, report, write_report
 from make_fixture import make_sales
+from upload_model import upload
 
 from app.config import Settings
 from app.model_store import load_bundle
@@ -59,3 +60,22 @@ def test_s3_model_is_downloaded_without_explicit_credentials(model_path, monkeyp
     )
     assert load_bundle(settings).version == "test-model"
     assert calls == [("my-bucket", "models/m.joblib")]
+
+
+def test_upload_uses_the_aws_profile_and_never_keys(monkeypatch):
+    sessions, uploads = [], []
+
+    class FakeSession:
+        def __init__(self, **kwargs):
+            sessions.append(kwargs)
+
+        def client(self, name):
+            return self
+
+        def upload_file(self, path, bucket, key):
+            uploads.append((bucket, key))
+
+    monkeypatch.setattr("upload_model.boto3.Session", FakeSession)
+    assert upload("my-bucket", "model.joblib", "my-profile").startswith("lightgbm-")
+    assert sessions == [{"profile_name": "my-profile"}]
+    assert uploads == [("my-bucket", "model.joblib")]
