@@ -1,0 +1,2 @@
+# LF everywhere, so files copied from Windows into Linux containers behave the same
+* text=auto eol=lf

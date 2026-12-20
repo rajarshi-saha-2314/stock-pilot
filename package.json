@@ -1,0 +1,39 @@
+{
+  "name": "stockpilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous restocking agent for kirana stores",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "build:packages": "npm run build -w @stockpilot/core -w @stockpilot/db",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint . --fix && prettier --write .",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "test": "npm run build:packages && vitest run",
+    "forecast:dev": "cd services/forecast && uv run uvicorn app.main:app --reload --port 8000",
+    "forecast:lint": "cd services/forecast && uv run ruff check && uv run ruff format --check",
+    "forecast:test": "cd services/forecast && uv run pytest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

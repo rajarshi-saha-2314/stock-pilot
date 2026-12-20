@@ -1,0 +1,31 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Dataset (Kaggle licence: never commit). .gitkeep only keeps the empty folder.
+data/raw/*
+!data/raw/.gitkeep
+
+# Node
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+mlruns/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
