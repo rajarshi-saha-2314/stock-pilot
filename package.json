@@ -23,7 +23,8 @@
     "forecast:dev": "cd services/forecast && uv run uvicorn app.main:app --reload --port 8000",
     "forecast:lint": "cd services/forecast && uv run ruff check && uv run ruff format --check",
     "forecast:test": "cd services/forecast && uv run pytest",
-    "seed": "npm run build:packages && npm run db:setup -w @stockpilot/db"
+    "seed": "npm run build:packages && npm run db:setup -w @stockpilot/db",
+    "lock": "node scripts/refresh-lockfile.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
