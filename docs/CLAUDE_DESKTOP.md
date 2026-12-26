@@ -74,3 +74,21 @@ A draft from a chat appears on the dashboard's **Drafts** page, next to those of
 - **The server shows an error:** the logs are in `%APPDATA%\Claude\logs` on Windows and `~/Library/Logs/Claude` on macOS.
 - **"Forecast service" errors:** the stack from step 1 is not running.
 - **401 from the deployed shop:** the token does not match `MCP_TOKEN` on the server.
+
+## Test the server without Claude
+
+The official [MCP Inspector](https://github.com/modelcontextprotocol/inspector) talks to the server the same way Claude Desktop does, and costs nothing. Run it in the repository after step 2 above:
+
+```bash
+npx @modelcontextprotocol/inspector node apps/mcp-server/dist/stdio.js
+```
+
+It opens a page where you can list the tools and call them by hand. The command-line mode is quicker for one check:
+
+```bash
+npx @modelcontextprotocol/inspector --cli node apps/mcp-server/dist/stdio.js --method tools/list
+npx @modelcontextprotocol/inspector --cli node apps/mcp-server/dist/stdio.js \
+  --method tools/call --tool-name get_stock_levels --tool-arg low_only=true
+```
+
+Checked in December 2026: the first command lists all 8 tools, and the second returns the items that are low on stock.
