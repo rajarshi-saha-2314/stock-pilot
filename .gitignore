@@ -33,3 +33,6 @@ Thumbs.db
 
 # The private build instructions for this project
 StockPilot_Claude_Code_Prompt.md
+
+# Personal Claude Code rules (AWS Agent Toolkit)
+CLAUDE.md
