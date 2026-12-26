@@ -30,3 +30,6 @@ mlruns/
 Thumbs.db
 .vscode/
 .idea/
+
+# The private build instructions for this project
+StockPilot_Claude_Code_Prompt.md
