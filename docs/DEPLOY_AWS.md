@@ -290,6 +290,14 @@ GitHub proves to AWS which repository and branch a run comes from (OpenID Connec
 
 The Deploy workflow uses these when `AWS_DEPLOY_ROLE_ARN` is set and connects without them otherwise. To check it, open the last **Deploy** run: the steps **Let this runner through the firewall** and **Close the firewall again** should both be green, and the security group should show only your own SSH rule afterwards.
 
+**If "Sign in to AWS" fails with `Not authorized to perform sts:AssumeRoleWithWebIdentity`,** the role expects a different name for your repository. Newer repositories use _immutable_ names that include ID numbers. See what yours uses:
+
+```bash
+gh api repos/<your-github-name>/stock-pilot/actions/oidc/customization/sub
+```
+
+If it shows `"use_immutable_subject":true`, open the role's **Trust relationships → Edit trust policy** and change the `sub` value to the `sub_claim_prefix` shown there, followed by `:ref:refs/heads/main`, for example `repo:<name>@<id>/stock-pilot@<id>:ref:refs/heads/main`.
+
 ## 10. Look after it
 
 Run these in `~/stockpilot`. A short name saves typing:
