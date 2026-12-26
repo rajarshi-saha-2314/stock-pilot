@@ -46,3 +46,11 @@ Real bugs and surprises: what broke, why, and how it was fixed.
 - **Another local project held four of the same ports.** Docker refused to start Redis and the forecast service. Worse, the tests would have connected to the other project's Redis on 6379 and written jobs into it. Fix: every published port can be moved with a variable, and the tests follow `REDIS_URL`.
 - **The scheduler works even when nobody watches.** The stack was left running past 23:30, and the nightly job advanced the shop by one day on its own. Without a key, the run was recorded as failed instead of crashing, exactly as designed.
 - **LangFuse renamed `LANGFUSE_HOST` to `LANGFUSE_BASE_URL` in its newer docs.** A key set under the new name would have been ignored silently, and traces sent to the EU region instead of the US one. Both names are accepted now.
+
+## First deployment to AWS
+
+- **The AWS CLI on Windows writes key files with `\r\n` line endings.** `ssh` then says `invalid format` and falls back to "Permission denied", which looks like a wrong key. Fix: strip the `\r` when saving the key.
+- **"My IP" is not a fixed address for many home connections.** The SSH rule matched the address from a minute earlier and every connection timed out; the provider (Jio) rotates shared addresses. Ports 80 and 443, open to everyone, answered at the same time, which pointed at the rule and not the server.
+- **Git Bash rewrites arguments that look like paths.** `/dev/sda1` reached AWS as `C:/Program Files/Git/dev/sda1`. Fix: `MSYS_NO_PATHCONV=1`.
+- **DNS remembers "not found".** The home DNS server looked up the DuckDNS name before it existed, and the computer kept failing while every public resolver already had the address. Asking `1.1.1.1` directly, or curl's `--resolve`, tests the server without waiting.
+- **New AWS accounts work differently.** In the new AWS experience there are no console passwords for IAM users (people are team members), a project has one Region, and the Free plan cannot be charged at all.

@@ -150,3 +150,12 @@ One line per choice: what was chosen and why.
 
 - **`LANGFUSE_BASE_URL` is accepted as well as `LANGFUSE_HOST`**: newer LangFuse docs use the first name, and a missed rename would silently send traces to the wrong region.
 - **Every port published on the host can be moved with a variable**: a second local project used 3000, 5433, 6379 and 8000. Docker-internal ports stay fixed.
+
+## First deployment to AWS
+
+- **The server uses standard CPU credits, IMDSv2 and an encrypted disk**: `t3` servers default to _unlimited_ credits, which bill extra under long load; the other two cost nothing and close common gaps.
+- **The role may read one file, not the whole bucket**: the forecast service needs only `model.joblib`.
+- **A `t3.small` on the Free plan**: bigger Free plan types such as `c7i-flex.large` would use the US$100 credit three to four times faster, and 2 GB plus swap was enough.
+- **The dashboard password is set by `scripts/set-password.sh` on the server**: the password goes to Caddy through stdin, so it never appears on screen, in a chat log or in the process list.
+- **Random secrets are made on the server, and the API key is piped there from the local `.env`**: no secret is ever printed.
+- **The images stay public on GHCR**: the code is public anyway, and the server then needs no GitHub token.
