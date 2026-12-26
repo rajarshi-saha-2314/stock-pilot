@@ -159,3 +159,4 @@ One line per choice: what was chosen and why.
 - **The dashboard password is set by `scripts/set-password.sh` on the server**: the password goes to Caddy through stdin, so it never appears on screen, in a chat log or in the process list.
 - **Random secrets are made on the server, and the API key is piped there from the local `.env`**: no secret is ever printed.
 - **The images stay public on GHCR**: the code is public anyway, and the server then needs no GitHub token.
+- **Automatic deploys open port 22 for the GitHub runner only, during the deploy**: GitHub signs in to AWS with OpenID Connect, so it holds no AWS keys, and its role can only add and remove rules on the one security group. Opening the port to everyone would have been simpler, but bots scan it all day.

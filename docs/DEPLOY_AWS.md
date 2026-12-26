@@ -253,10 +253,42 @@ cat stockpilot_deploy.pub | ssh -i ~/.ssh/stockpilot.pem ubuntu@<elastic-ip> 'ca
 
 Paste the contents of `stockpilot_deploy` into `EC2_SSH_KEY`, then delete both files from your computer.
 
-**One decision is yours.** Port 22 is open to your own IP address only, but GitHub's machines connect from addresses that change all the time, and your own address may change too (step 5). Choose one:
+**One decision is yours.** Port 22 is open to your own IP address only, but GitHub's machines connect from addresses that change all the time. Choose one:
 
-- **Keep port 22 closed (safer).** Do not add the three secrets. After each push, run the two `docker compose` commands from step 8 yourself, and refresh the SSH rule when your address changes.
-- **Open port 22 to anywhere.** Change the SSH rule in the security group to `0.0.0.0/0`. Every push to `main` then deploys itself, and a changing home address no longer matters. Ubuntu on EC2 accepts only keys and no passwords, but the port is visible to the whole internet.
+- **Open port 22 only during a deploy (recommended).** Each deploy signs in to AWS, adds its own address to the security group, deploys, and removes the address again, even when the deploy fails. Port 22 stays closed to everyone else, and GitHub holds no AWS keys. Set it up as below.
+- **Open port 22 to anywhere.** Change the SSH rule in the security group to `0.0.0.0/0`. Simplest, and a changing home address no longer matters. Ubuntu on EC2 accepts only keys and no passwords, but the port is visible to the whole internet.
+- **Keep it manual.** Do not add the three secrets. After each push, run the two `docker compose` commands from step 8 yourself.
+
+### Open port 22 only during a deploy
+
+GitHub proves to AWS which repository and branch a run comes from (OpenID Connect), and AWS hands it a role for that run alone. The role can do two things: add and remove rules on this one security group.
+
+1. **IAM → Identity providers → Add provider:** type **OpenID Connect**, URL `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`.
+2. **IAM → Roles → Create role → Web identity:** pick that provider and audience, and fill in your GitHub name, the repository `stock-pilot` and the branch `main`. Skip the permissions page, name the role `stockpilot-github-deploy`, and create it.
+3. Open the role, choose **Add permissions → Create inline policy → JSON**, and paste this with your account number and security group id. Save it as `open-ssh-during-deploy`:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["ec2:AuthorizeSecurityGroupIngress", "ec2:RevokeSecurityGroupIngress"],
+      "Resource": "arn:aws:ec2:ap-south-1:<account-number>:security-group/<security-group-id>"
+    }
+  ]
+}
+```
+
+4. In the repository's **Settings → Secrets and variables → Actions → Variables**, add:
+
+| Variable                | Value                                        |
+| ----------------------- | -------------------------------------------- |
+| `AWS_DEPLOY_ROLE_ARN`   | The role's ARN, shown at the top of its page |
+| `AWS_REGION`            | `ap-south-1`                                 |
+| `EC2_SECURITY_GROUP_ID` | The security group id, `sg-...`              |
+
+The Deploy workflow uses these when `AWS_DEPLOY_ROLE_ARN` is set and connects without them otherwise. To check it, open the last **Deploy** run: the steps **Let this runner through the firewall** and **Close the firewall again** should both be green, and the security group should show only your own SSH rule afterwards.
 
 ## 10. Look after it
 
@@ -306,8 +338,8 @@ The hop limit of a running instance can be changed under **Actions → Instance 
 3. **EC2 → Volumes:** check that no volume is left.
 4. **EC2 → Key pairs and Security groups:** delete `stockpilot` (free, but tidy).
 5. **S3:** empty the bucket and delete it.
-6. **IAM → Roles:** delete `stockpilot-ec2`.
-7. **GitHub:** delete the `EC2_*` secrets and any `read:packages` token.
+6. **IAM → Roles:** delete `stockpilot-ec2` and `stockpilot-github-deploy`. **IAM → Identity providers:** delete `token.actions.githubusercontent.com` if nothing else uses it.
+7. **GitHub:** delete the `EC2_*` secrets, the three variables from step 9 and any `read:packages` token.
 8. **DuckDNS:** delete the subdomain.
 
 Check **Billing** (or the Free plan credit) a day later to see that the costs have stopped.

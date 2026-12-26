@@ -63,10 +63,14 @@ jobs:
     needs: images
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # lets AWS check that this run comes from this repository's main branch
     env:
       EC2_HOST: ${{ secrets.EC2_HOST }}
       EC2_USER: ${{ secrets.EC2_USER }}
       EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      SECURITY_GROUP: ${{ vars.EC2_SECURITY_GROUP_ID }}
     steps:
       - name: Skip if no server is configured yet
         id: server
@@ -82,6 +86,28 @@ jobs:
         with:
           ref: ${{ env.SHA }}
 
+      # Port 22 normally lets in the owner's address only. When the AWS role is
+      # set up (step 9 of docs/DEPLOY_AWS.md), this runner's address is let in
+      # for this deploy alone and removed again in the last step.
+      - name: Sign in to AWS
+        if: steps.server.outputs.configured && vars.AWS_DEPLOY_ROLE_ARN
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Let this runner through the firewall
+        id: firewall
+        if: steps.server.outputs.configured && vars.AWS_DEPLOY_ROLE_ARN
+        run: |
+          cidr="$(curl -4 -fsS https://checkip.amazonaws.com)/32"
+          rule="IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$cidr,Description=GitHub deploy run $GITHUB_RUN_ID}]"
+          if ! out=$(aws ec2 authorize-security-group-ingress --group-id "$SECURITY_GROUP" --ip-permissions "$rule" 2>&1); then
+            # A cancelled run can leave the same rule behind; it is removed below
+            grep -q InvalidPermission.Duplicate <<< "$out" || { echo "$out"; exit 1; }
+          fi
+          echo "cidr=$cidr" >> "$GITHUB_OUTPUT"
+
       - name: Connect to the server
         if: steps.server.outputs.configured
         run: |
@@ -95,10 +121,13 @@ jobs:
             StrictHostKeyChecking accept-new
             ConnectTimeout 15
           EOF
-          ssh server true || {
-            echo "::error::Cannot reach the server over SSH. Does its security group allow port 22 from GitHub? See step 9 of docs/DEPLOY_AWS.md."
-            exit 1
-          }
+          # A new firewall rule can take a few seconds to apply
+          for _ in 1 2 3; do
+            ssh server true && exit 0
+            sleep 5
+          done
+          echo "::error::Cannot reach the server over SSH. Does its security group allow port 22 from GitHub? See step 9 of docs/DEPLOY_AWS.md."
+          exit 1
 
       - name: Copy the configuration
         if: steps.server.outputs.configured
@@ -128,3 +157,10 @@ jobs:
           $compose exec -T caddy wget -qO- http://mcp-server:3001/health
           docker image prune -af --filter "until=168h" > /dev/null
           EOF
+
+      # Runs even when an earlier step failed or the run was cancelled
+      - name: Close the firewall again
+        if: always() && steps.firewall.outputs.cidr
+        env:
+          CIDR: ${{ steps.firewall.outputs.cidr }}
+        run: aws ec2 revoke-security-group-ingress --group-id "$SECURITY_GROUP" --protocol tcp --port 22 --cidr "$CIDR"
