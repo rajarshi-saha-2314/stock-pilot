@@ -180,6 +180,17 @@ docker compose -f docker-compose.prod.yml up -d --wait
 
 Open `https://<your-name>.duckdns.org` and sign in. The certificate can take a minute on the first visit.
 
+### Upload the agent's instructions to LangFuse (optional)
+
+Skip this if the server has no LangFuse keys. The agent reads its instructions from LangFuse, so they can change without a new deployment. Without a copy there, it uses the one built into the image. If the server uses other LangFuse keys than your computer, upload them once with the server's keys. Run this on your computer, in the repository:
+
+```bash
+LANGFUSE_PUBLIC_KEY=<server's public key> LANGFUSE_SECRET_KEY=<server's secret key> \
+LANGFUSE_HOST=<server's LangFuse address> npm run prompts:push
+```
+
+Values given on the command line win over those in your local `.env`.
+
 ## 9. Deploy automatically from GitHub
 
 Go to the repository's **Settings → Secrets and variables → Actions** and add three secrets:
