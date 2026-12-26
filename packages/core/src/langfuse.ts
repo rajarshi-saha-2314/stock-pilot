@@ -1,6 +1,6 @@
 // LangFuse setup shared by the agent and the MCP server. Imported as "@stockpilot/core/langfuse",
 // so the dashboard never loads it. Without keys everything here does nothing.
-import { env } from "@stockpilot/db";
+import { env, langfuseHost } from "@stockpilot/db";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
 import { createTraceId, setLangfuseTracerProvider } from "@langfuse/tracing";
 import type { SpanExporter } from "@opentelemetry/sdk-trace-base";
@@ -19,7 +19,7 @@ export function langfuseConfig(): LangfuseConfig | null {
   const publicKey = env("LANGFUSE_PUBLIC_KEY", "");
   const secretKey = env("LANGFUSE_SECRET_KEY", "");
   if (!publicKey || !secretKey) return null;
-  return { publicKey, secretKey, baseUrl: env("LANGFUSE_HOST", "https://cloud.langfuse.com") };
+  return { publicKey, secretKey, baseUrl: langfuseHost() };
 }
 
 let provider: NodeTracerProvider | null = null;

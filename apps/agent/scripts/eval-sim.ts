@@ -30,17 +30,19 @@ if (!Number.isInteger(days) || days < 1) throw new Error("--days must be a posit
 
 const databaseUrl = env(
   "EVAL_DATABASE_URL",
-  "postgres://stockpilot:stockpilot@127.0.0.1:5433/stockpilot_eval",
+  `postgres://stockpilot:stockpilot@127.0.0.1:${env("EVAL_POSTGRES_PORT", "5433")}/stockpilot_eval`,
 );
 // The name is the safety catch: this script drops the database it is pointed at
 if (!new URL(databaseUrl).pathname.includes("eval")) {
   throw new Error("EVAL_DATABASE_URL must name a database with 'eval' in it: it will be dropped");
 }
 
-const getForecast = createForecastClient(env("EVAL_FORECAST_URL", "http://127.0.0.1:8001"));
+const getForecast = createForecastClient(
+  env("EVAL_FORECAST_URL", `http://127.0.0.1:${env("EVAL_FORECAST_PORT", "8001")}`),
+);
 const config = {
   ...loadAgentConfig(),
-  mcpUrl: env("EVAL_MCP_URL", "http://127.0.0.1:3011/mcp"),
+  mcpUrl: env("EVAL_MCP_URL", `http://127.0.0.1:${env("EVAL_MCP_PORT", "3011")}/mcp`),
   mcpToken: env("MCP_TOKEN", "local-only-token"), // same fallback as docker-compose.eval.yml
 };
 if (!args["baseline-only"] && !config.apiKey) throw new Error("ANTHROPIC_API_KEY is not set");

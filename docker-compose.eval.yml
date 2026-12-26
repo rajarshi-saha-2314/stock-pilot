@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: stockpilot # reachable from this machine only, and holds no real data
       POSTGRES_DB: stockpilot_eval
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${EVAL_POSTGRES_PORT:-5433}:5432"
     # In memory: every run seeds the database again, so there is nothing to keep
     tmpfs:
       - /var/lib/postgresql/data
@@ -28,7 +28,7 @@ services:
     environment:
       DATABASE_URL: *database-url
     ports:
-      - "127.0.0.1:8001:8000"
+      - "127.0.0.1:${EVAL_FORECAST_PORT:-8001}:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -44,9 +44,9 @@ services:
       MCP_TOKEN: ${MCP_TOKEN:-local-only-token}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-${LANGFUSE_BASE_URL:-}}
     ports:
-      - "127.0.0.1:3011:3001"
+      - "127.0.0.1:${EVAL_MCP_PORT:-3011}:3001"
     depends_on:
       forecast:
         condition: service_healthy

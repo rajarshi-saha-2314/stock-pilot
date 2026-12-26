@@ -9,7 +9,7 @@ x-database-url: &database-url postgres://stockpilot:${POSTGRES_PASSWORD:?set POS
 x-langfuse: &langfuse
   LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
   LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-  LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-${LANGFUSE_BASE_URL:-}}
 
 x-service: &service
   restart: unless-stopped
@@ -52,7 +52,7 @@ services:
       DATABASE_URL: *database-url
       FORECAST_URL: http://forecast:8000
       AGENT_URL: http://agent:3002
-      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-${LANGFUSE_BASE_URL:-}}
     depends_on:
       forecast:
         condition: service_healthy

@@ -40,3 +40,9 @@ Real bugs and surprises: what broke, why, and how it was fixed.
 ## Phase 10: Docker
 
 - **A fast failure was invisible in the dashboard.** In the containers, "Run agent now" without a key failed within milliseconds. The page loaded the last run and the pending jobs in parallel, saw the old run and then an empty queue, and stopped refreshing. Fix: ask for pending jobs first, so an empty answer proves that the data read afterwards is complete.
+
+## Phase 14: Live checks
+
+- **Another local project held four of the same ports.** Docker refused to start Redis and the forecast service. Worse, the tests would have connected to the other project's Redis on 6379 and written jobs into it. Fix: every published port can be moved with a variable, and the tests follow `REDIS_URL`.
+- **The scheduler works even when nobody watches.** The stack was left running past 23:30, and the nightly job advanced the shop by one day on its own. Without a key, the run was recorded as failed instead of crashing, exactly as designed.
+- **LangFuse renamed `LANGFUSE_HOST` to `LANGFUSE_BASE_URL` in its newer docs.** A key set under the new name would have been ignored silently, and traces sent to the EU region instead of the US one. Both names are accepted now.

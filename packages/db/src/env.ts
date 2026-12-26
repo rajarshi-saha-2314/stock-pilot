@@ -22,4 +22,8 @@ export function databaseUrl(): string {
   return env("DATABASE_URL", `postgres://${user}:${password}@127.0.0.1:5432/${name}`);
 }
 
+/** LangFuse's address. Newer LangFuse docs call it LANGFUSE_BASE_URL, so both names work. */
+export const langfuseHost = () =>
+  env("LANGFUSE_HOST", env("LANGFUSE_BASE_URL", "https://cloud.langfuse.com"));
+
 export const simStartDate = () => env("SIM_START_DATE", "2017-10-01");

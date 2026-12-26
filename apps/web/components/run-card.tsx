@@ -1,4 +1,4 @@
-import { env } from "@stockpilot/db";
+import { langfuseHost } from "@stockpilot/db";
 import { formatDay, formatNumber, formatTime } from "../lib/format";
 import type { Run } from "../lib/queries";
 import { Card, StatusBadge } from "./ui";
@@ -32,7 +32,7 @@ export function RunCard({ run }: { run: Run }) {
         {run.langfuseTraceId && (
           <a
             className="text-accent underline"
-            href={`${env("LANGFUSE_HOST", "https://cloud.langfuse.com")}/trace/${run.langfuseTraceId}`}
+            href={`${langfuseHost()}/trace/${run.langfuseTraceId}`}
           >
             Open trace in LangFuse
           </a>

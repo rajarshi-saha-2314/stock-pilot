@@ -145,3 +145,8 @@ One line per choice: what was chosen and why.
 - **The dashboard password protects everything except `/mcp`**: the MCP server checks its own token.
 - **`train.csv` is copied to the server by hand**: the licence does not allow it in an image or a repository.
 - **Memory limits add up to about 2 GB**: measured use is far lower (about 400 MB when idle, and 227 MB at most for the agent with a fake API).
+
+## Phase 14: Live checks
+
+- **`LANGFUSE_BASE_URL` is accepted as well as `LANGFUSE_HOST`**: newer LangFuse docs use the first name, and a missed rename would silently send traces to the wrong region.
+- **Every port published on the host can be moved with a variable**: a second local project used 3000, 5433, 6379 and 8000. Docker-internal ports stay fixed.

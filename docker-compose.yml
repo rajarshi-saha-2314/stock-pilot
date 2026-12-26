@@ -1,4 +1,5 @@
-# The full stack for local use. Ports are bound to 127.0.0.1, so nothing is reachable from the
+# The full stack for local use. Ports are bound to 127.0.0.1, and each can be moved with a
+# variable (see .env.example) when another project already uses it. Ports are bound to 127.0.0.1, so nothing is reachable from the
 # network. The password and token fallbacks are for local use only; production has none.
 name: stockpilot
 
@@ -7,7 +8,7 @@ x-database-url: &database-url postgres://${POSTGRES_USER:-stockpilot}:${POSTGRES
 x-langfuse: &langfuse
   LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
   LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-  LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-${LANGFUSE_BASE_URL:-}}
 
 services:
   postgres:
@@ -17,7 +18,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stockpilot}
       POSTGRES_DB: ${POSTGRES_DB:-stockpilot}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -31,7 +32,7 @@ services:
     # BullMQ needs noeviction: an evicted key would be a silently lost job
     command: ["redis-server", "--maxmemory-policy", "noeviction"]
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 2s
@@ -63,7 +64,7 @@ services:
       S3_BUCKET: ${S3_BUCKET:-}
       S3_MODEL_KEY: ${S3_MODEL_KEY:-}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${FORECAST_PORT:-8000}:8000"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -76,7 +77,7 @@ services:
       MCP_TOKEN: ${MCP_TOKEN:-local-only-token}
       <<: *langfuse
     ports:
-      - "127.0.0.1:3001:3001"
+      - "127.0.0.1:${MCP_PORT:-3001}:3001"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -113,9 +114,9 @@ services:
       DATABASE_URL: *database-url
       FORECAST_URL: http://forecast:8000
       AGENT_URL: http://agent:3002
-      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-${LANGFUSE_BASE_URL:-}}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
     depends_on:
       forecast:
         condition: service_healthy
